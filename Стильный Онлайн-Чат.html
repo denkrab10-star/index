@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Стильный Онлайн-Чат</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0d0a1f;--panel:rgba(28,23,56,.72);--in:#2b2650;--tx:#f1efff;--mut:#9d98c8;--line:rgba(255,255,255,.07);--hov:rgba(255,255,255,.06);--act:rgba(139,92,246,.28);--a:#8b5cf6;--b:#6366f1;--ok:#22d3ee;--inp:rgba(255,255,255,.07)}
+[data-theme=light]{--bg:#e9ebff;--panel:rgba(255,255,255,.72);--in:#fff;--tx:#1c1a3a;--mut:#6f6c93;--line:rgba(0,0,0,.07);--hov:rgba(0,0,0,.04);--act:rgba(139,92,246,.16);--inp:rgba(0,0,0,.05)}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+body{font:500 15px/1.35 Manrope,system-ui,sans-serif;background:var(--bg);color:var(--tx);height:100vh;overflow:hidden;transition:background .5s,color .5s}
+button,input{font:inherit;color:inherit;border:0;background:none;outline:0}
+button{cursor:pointer}
+.aurora i{position:fixed;border-radius:50%;filter:blur(90px);opacity:.55;animation:drift 18s ease-in-out infinite alternate}
+.aurora i:nth-child(1){width:46vw;height:46vw;background:#7c3aed;top:-12vw;left:-8vw}
+.aurora i:nth-child(2){width:38vw;height:38vw;background:#06b6d4;bottom:-14vw;right:-6vw;animation-delay:-6s}
+.aurora i:nth-child(3){width:30vw;height:30vw;background:#ec4899;top:30vh;left:40vw;opacity:.3;animation-delay:-12s}
+@keyframes drift{to{transform:translate(8vw,6vh) scale(1.2)}}
+.app{position:relative;display:grid;grid-template-columns:350px 1fr;gap:14px;padding:14px;height:100vh;animation:appear .9s cubic-bezier(.2,.9,.3,1)}
+@keyframes appear{from{opacity:0;transform:scale(.94) translateY(20px)}}
+.panel{background:var(--panel);backdrop-filter:blur(24px);border:1px solid var(--line);border-radius:26px;box-shadow:0 20px 60px rgba(0,0,0,.25);overflow:hidden;transition:background .5s}
+.rip{position:relative;overflow:hidden}
+.ripple{position:absolute;border-radius:50%;background:rgba(255,255,255,.35);transform:scale(0);animation:rp .6s ease-out;pointer-events:none}
+@keyframes rp{to{transform:scale(1);opacity:0}}
+.side{display:flex;flex-direction:column}
+.stop{display:flex;gap:8px;padding:14px}
+.icon{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-size:19px;color:var(--mut);flex:none;transition:background .2s,transform .2s}
+.icon:hover{background:var(--hov);transform:scale(1.08)}
+.stop input{flex:1;min-width:0;background:var(--inp);border-radius:21px;padding:0 16px;height:42px;transition:box-shadow .25s}
+.stop input:focus,.field:focus-within{box-shadow:0 0 0 2px var(--a)}
+.list{flex:1;overflow:auto;padding:0 8px 8px}
+.item{display:flex;gap:12px;align-items:center;width:100%;padding:10px;border-radius:18px;text-align:left;transition:background .25s,transform .2s;animation:rise .5s both}
+.item:hover{background:var(--hov)}.item:active{transform:scale(.97)}
+.item.on{background:linear-gradient(135deg,var(--a),var(--b));color:#fff}
+.item.on .pv,.item.on .tm{color:rgba(255,255,255,.8)}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+.ava{width:50px;height:50px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:19px;color:#fff;flex:none;position:relative}
+.ava.s{width:42px;height:42px;font-size:16px}
+.ava.onl::after{content:"";position:absolute;right:0;bottom:0;width:13px;height:13px;border-radius:50%;background:var(--ok);border:3px solid var(--bg);animation:pulse 2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 5px rgba(34,211,238,.25)}}
+.ib{flex:1;min-width:0}.ir{display:flex;justify-content:space-between;gap:8px}
+.ir b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tm{font-size:12px;color:var(--mut)}
+.pv{font-size:14px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pv.ty{color:var(--ok)}
+.bdg{min-width:22px;height:22px;padding:0 7px;border-radius:11px;background:var(--a);color:#fff;font-size:12px;font-weight:800;display:grid;place-items:center;animation:pop .45s cubic-bezier(.2,1.8,.4,1)}
+.item.on .bdg{background:#fff;color:var(--a)}
+@keyframes pop{from{transform:scale(0)}}
+.main{position:relative;display:flex;flex-direction:column}
+.wall{position:absolute;inset:0;background:radial-gradient(circle at 20% 10%,rgba(139,92,246,.18),transparent 50%),radial-gradient(rgba(255,255,255,.05) 1.5px,transparent 1.5px) 0 0/26px 26px;pointer-events:none;animation:wall 30s linear infinite}
+@keyframes wall{to{background-position:0 0,260px 260px}}
+.head{position:relative;display:flex;align-items:center;gap:12px;padding:10px 16px 10px 10px;border-bottom:1px solid var(--line);background:var(--panel);z-index:2}
+.back{display:none}
+.hi{display:flex;flex-direction:column;line-height:1.25}.hi b{animation:rise .4s}
+.hi span{font-size:13px;color:var(--mut);transition:color .3s}.hi span.ty{color:var(--ok)}
+.dots i{display:inline-block;width:4px;height:4px;margin-left:2px;border-radius:50%;background:currentColor;animation:bn 1s infinite}
+.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
+@keyframes bn{30%{transform:translateY(-4px)}}
+.msgs{position:relative;flex:1;overflow:auto;padding:14px 18px;display:flex;flex-direction:column;scroll-behavior:smooth}
+.day{align-self:center;background:var(--panel);border:1px solid var(--line);padding:3px 14px;border-radius:14px;font-size:13px;color:var(--mut);margin:4px 0 10px;animation:rise .5s}
+.msg{position:relative;display:flow-root;max-width:min(74%,460px);padding:7px 12px 6px;margin-top:3px;border-radius:18px;background:var(--in);word-break:break-word;user-select:text;animation:rise .4s both;animation-delay:calc(var(--i,0)*45ms);transition:transform .2s}
+.msg.in{align-self:flex-start;border-bottom-left-radius:5px;transform-origin:bottom left}
+.msg.own{align-self:flex-end;background:linear-gradient(135deg,var(--a),var(--b));color:#fff;border-bottom-right-radius:5px;transform-origin:bottom right}
+.msg.fresh{animation:fly .55s cubic-bezier(.2,1.3,.3,1)}
+.msg.own.fresh{animation-name:flyo}
+@keyframes fly{from{opacity:0;transform:translate(-24px,30px) scale(.6)}}
+@keyframes flyo{from{opacity:0;transform:translate(30px,40px) scale(.6)}}
+.msg.tail{margin-bottom:4px}
+.msg.tail::after{content:"";position:absolute;bottom:0;width:11px;height:14px}
+.msg.in.tail::after{left:-8px;background:var(--in);clip-path:polygon(100% 0,100% 100%,0 100%)}
+.msg.own.tail::after{right:-8px;background:var(--b);clip-path:polygon(0 0,100% 100%,0 100%)}
+.msg.gone{animation:gone .35s forwards}
+@keyframes gone{to{opacity:0;transform:scale(.4) rotate(-6deg);max-height:0;margin:0;padding:0}}
+.meta{float:right;margin:7px 0 -2px 12px;font-size:11.5px;opacity:.65;display:flex;gap:3px;align-items:center}
+.chk{width:16px;height:10px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.c2{stroke-dasharray:14;stroke-dashoffset:14}.read .c2{animation:dr .4s forwards}.read .meta{opacity:1;color:#a5f3fc}
+@keyframes dr{to{stroke-dashoffset:0}}
+.quote{border-left:3px solid var(--ok);background:rgba(255,255,255,.1);border-radius:6px;padding:3px 8px;margin-bottom:4px;font-size:13px}
+.quote b{display:block;color:var(--ok)}
+.react{position:absolute;right:10px;bottom:-12px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:0 6px;font-size:13px;animation:pop .4s cubic-bezier(.2,2,.4,1)}
+.msg.rx{margin-bottom:14px}
+.typ{align-self:flex-start;display:flex;gap:4px;padding:13px 16px;border-radius:18px;border-bottom-left-radius:5px;background:var(--in);margin-top:4px;animation:fly .4s}
+.typ i{width:7px;height:7px;border-radius:50%;background:var(--mut);animation:bn 1s infinite}
+.typ i:nth-child(2){animation-delay:.15s}.typ i:nth-child(3){animation-delay:.3s}
+.vc{display:flex;align-items:center;gap:10px;min-width:210px}
+.play{width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.22);display:grid;place-items:center;flex:none;font-size:13px;transition:transform .2s}
+.play:active{transform:scale(.88)}
+.wave{display:flex;align-items:center;gap:2px;height:28px;flex:1}
+.wave i{width:3px;border-radius:2px;background:currentColor;opacity:.4;transition:opacity .2s}.wave i.on{opacity:1}
+.down{position:absolute;right:20px;bottom:92px;width:44px;height:44px;border-radius:50%;background:var(--panel);border:1px solid var(--line);box-shadow:0 6px 20px rgba(0,0,0,.3);z-index:3;display:grid;place-items:center;transform:scale(0);transition:transform .3s cubic-bezier(.2,1.6,.4,1)}
+.down.on{transform:scale(1)}
+.down em{position:absolute;top:-6px;right:-4px;font-style:normal;font-size:11px;font-weight:800;background:var(--a);color:#fff;min-width:20px;height:20px;border-radius:10px;display:none;place-items:center}
+.rb,.emoji{position:relative;z-index:2;background:var(--panel);overflow:hidden;max-height:0;transition:max-height .35s cubic-bezier(.3,1,.4,1)}
+.rb.on{max-height:54px}.emoji.on{max-height:150px}
+.rb{display:flex;align-items:center;gap:10px;padding:0 14px;font-size:13px;border-top:1px solid var(--line)}
+.rb div{flex:1;border-left:3px solid var(--a);padding-left:8px;margin:6px 0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.rb b{display:block;color:var(--a)}
+.emoji{display:grid;grid-template-columns:repeat(8,1fr);gap:2px;padding:0 12px;overflow-y:auto}
+.emoji.on{padding:8px 12px}
+.emoji button{font-size:24px;padding:4px;border-radius:10px;transition:transform .15s}.emoji button:hover{transform:scale(1.35) rotate(-6deg);background:var(--hov)}
+.comp{position:relative;z-index:2;display:flex;align-items:center;gap:8px;padding:10px 12px;background:var(--panel);border-top:1px solid var(--line)}
+.field{flex:1;display:flex;align-items:center;background:var(--inp);border-radius:23px;height:46px;padding:0 16px;transition:box-shadow .25s;overflow:hidden}
+.field input{flex:1;min-width:0}
+.recbar{display:none;flex:1;align-items:center;gap:10px;color:#f87171}
+.recording input{display:none}.recording .recbar{display:flex;animation:rise .3s}
+.recbar i{width:11px;height:11px;border-radius:50%;background:#ef4444;animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.25;transform:scale(.7)}}
+.recbar button{margin-left:auto;color:var(--mut);font-size:13px}
+.send{width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,var(--a),var(--b));color:#fff;flex:none;display:grid;place-items:center;box-shadow:0 6px 18px rgba(99,102,241,.5);transition:transform .2s}
+.send:active{transform:scale(.9)}
+.send svg{grid-area:1/1;width:22px;height:22px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .35s cubic-bezier(.3,1.5,.4,1),opacity .2s}
+.send .ar{transform:scale(0) rotate(-90deg);opacity:0}.send.has .ar{transform:none;opacity:1}.send.has .mic{transform:scale(0) rotate(90deg);opacity:0}
+.ctx{position:fixed;z-index:20;min-width:170px;background:var(--panel);backdrop-filter:blur(20px);border:1px solid var(--line);border-radius:16px;padding:6px;box-shadow:0 12px 40px rgba(0,0,0,.4);transform:scale(0);transform-origin:top left;transition:transform .22s cubic-bezier(.2,1.5,.4,1)}
+.ctx.on{transform:scale(1)}.ctx button{display:block;width:100%;text-align:left;padding:9px 14px;border-radius:10px}.ctx button:hover{background:var(--hov)}.ctx .rd{color:#f87171}
+.toast{position:fixed;top:24px;right:24px;z-index:30;display:flex;gap:12px;align-items:center;width:310px;padding:12px;border-radius:20px;background:var(--panel);backdrop-filter:blur(20px);border:1px solid var(--line);box-shadow:0 12px 40px rgba(0,0,0,.4);transform:translateX(130%);transition:transform .5s cubic-bezier(.2,1.2,.3,1);text-align:left}
+.toast.on{transform:none}.toast .pv{color:var(--tx)}
+.heart{position:fixed;z-index:25;pointer-events:none;font-size:22px;animation:fl 1.1s ease-out forwards}
+@keyframes fl{to{transform:translate(var(--x),-130px) scale(1.4);opacity:0}}
+@media(max-width:760px){.app{grid-template-columns:1fr;padding:8px}.main{position:fixed;inset:8px;transform:translateX(115%);transition:transform .4s cubic-bezier(.3,1,.4,1);z-index:5}.chat-open .main{transform:none}.back{display:grid}.toast{right:10px;left:10px;width:auto}}
+@media(prefers-reduced-motion:reduce){*,::before,::after{animation-duration:.01s!important;transition-duration:.01s!important}}
+.item{animation:none}.item.new{animation:rise .5s both}
+.send .ar{transform:none;opacity:1}.send .mic{display:none}.recbar,.rb{display:none}
+.gate{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:rgba(10,8,25,.6);backdrop-filter:blur(18px);padding:16px}.gate.off{display:none}
+.card{width:min(380px,100%);background:var(--panel);border:1px solid var(--line);border-radius:28px;padding:28px;text-align:center;animation:appear .6s cubic-bezier(.2,1.3,.3,1)}
+.card h2{font-size:24px;margin-bottom:6px}.card p{color:var(--mut);margin-bottom:18px}
+.card input{width:100%;background:var(--inp);border-radius:16px;height:48px;padding:0 16px;margin-bottom:14px;text-align:center}
+.sw{display:flex;gap:10px;justify-content:center;margin-bottom:20px}.sw button{width:34px;height:34px;border-radius:50%;transition:transform .25s}
+.sw button.on{transform:scale(1.25);box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--a)}
+.card .go{width:100%;height:48px;border-radius:16px;background:linear-gradient(135deg,var(--a),var(--b));color:#fff;font-weight:800}
+.who{font-size:12.5px;font-weight:800;margin-bottom:2px}
+.dev{display:inline-block;font-size:10px;font-weight:800;padding:1px 7px;border-radius:7px;background:linear-gradient(135deg,#fbbf24,#f97316);color:#1c1a3a;vertical-align:middle;margin-left:4px;letter-spacing:.03em;animation:pop .5s cubic-bezier(.2,1.8,.4,1)}
+.banb{margin-left:auto;height:36px;padding:0 16px;border-radius:18px;background:#ef4444;color:#fff;font-weight:800;font-size:13px;transition:transform .2s,background .3s}.banb:active{transform:scale(.93)}.banb.un{background:#22c55e}.banb[hidden]{display:none}
+#prof{z-index:40}#prof .card{max-height:92vh;overflow:auto}
+.card textarea{width:100%;min-height:90px;background:var(--inp);border-radius:16px;padding:12px;margin-bottom:14px;resize:vertical;font:inherit;color:inherit;border:0;outline:0}
+.bar{height:8px;border-radius:4px;background:var(--inp);overflow:hidden;margin:6px 0}.bar i{display:block;height:100%;width:0;border-radius:4px;background:linear-gradient(90deg,var(--a),var(--ok));transition:width 1.1s cubic-bezier(.3,1,.4,1)}
+.ava.big{width:84px;height:84px;font-size:34px;margin:0 auto 12px;animation:pop .6s cubic-bezier(.2,1.6,.4,1)}
+.card .chip{display:inline-block;background:var(--act);color:var(--a);font-weight:800;padding:3px 14px;border-radius:14px;margin:6px 0}.card .sm{font-size:13px;margin-bottom:10px}
+.bl{margin-top:22px;text-align:left}.br{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border-radius:12px;background:var(--inp);margin:6px 0}.br button{color:#f87171}
+.go.alt{background:var(--inp)!important;color:var(--tx)!important;margin-top:8px}.dev.bot{background:linear-gradient(135deg,#22d3ee,#6366f1);color:#fff}.ttl{font-weight:600;font-size:11px;opacity:.6;margin-left:4px}
+.msg{cursor:pointer}.msg.own{box-shadow:0 6px 20px rgba(99,102,241,.4)}.msg.mention{outline:2px solid var(--ok);outline-offset:2px}
+.msg.rm{margin-left:48px}.msg .mini{display:none;position:absolute;left:-48px;bottom:0;cursor:pointer;transition:transform .2s}.msg .mini:hover{transform:scale(1.12)}.msg.tail .mini{display:grid}.who{cursor:pointer}.who:hover{text-decoration:underline}.edt{font-style:normal;margin-right:4px}
+#prof .card>*{animation:rise .45s both}#prof .card>:nth-child(2){animation-delay:.06s}#prof .card>:nth-child(3){animation-delay:.12s}#prof .card>:nth-child(4){animation-delay:.18s}#prof .card>:nth-child(n+5){animation-delay:.24s}
+.qb{background:var(--in);border-radius:18px;padding:10px 14px;text-align:left;margin-bottom:14px;word-break:break-word}.qb.own{background:linear-gradient(135deg,var(--a),var(--b));color:#fff}.qb small{opacity:.7;font-size:11.5px}
+.row2{display:flex;gap:8px;margin-bottom:8px}.row2 .go{margin:0;flex:1}.row2 input{flex:2}.go.red{background:#ef4444!important;color:#fff!important}
+.tp{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-bottom:10px}.tp button{padding:6px 12px;border-radius:12px;background:var(--inp);font-size:13px;transition:transform .2s}.tp button:hover{transform:translateY(-2px)}
+.code{font-family:ui-monospace,Menlo,Consolas,monospace!important;font-size:13px;min-height:190px!important;text-align:left;white-space:pre;overflow:auto}
+.bo{text-align:left;white-space:pre-wrap;font-size:13px;padding:10px 12px;border-radius:12px;background:var(--inp);margin:10px 0;color:var(--mut)}.bo.ok{color:#22c55e}.bo.err{color:#f87171}
+</style>
+</head>
+<body>
+<div class="aurora"><i></i><i></i><i></i></div>
+<div class="app" id="app">
+  <aside class="side panel">
+    <div class="stop"><button class="icon rip" id="me" title="Профиль">☻</button><button class="icon rip" id="theme" title="Тема">◐</button><input id="q" placeholder="Поиск"></div>
+    <div class="list" id="list"></div>
+  </aside>
+  <main class="main panel">
+    <header class="head">
+      <button class="icon back rip" id="back">←</button>
+      <div class="ava s" id="hAva"></div>
+      <div class="hi"><b id="hName"></b><span id="hStat"></span></div>
+      <button class="banb rip" id="banb" hidden></button>
+    </header>
+    <div class="wall"></div>
+    <div class="msgs" id="msgs"></div>
+    <button class="down" id="down">↓<em id="dBadge"></em></button>
+    <div class="rb" id="rb"><div id="rbT"></div><button class="icon" id="rbX">✕</button></div>
+    <div class="emoji" id="emoji"></div>
+    <footer class="comp">
+      <button class="icon rip" id="emBtn">☺</button>
+      <div class="field" id="field">
+        <input id="inp" placeholder="Сообщение" autocomplete="off">
+        <div class="recbar"><i></i><span id="recT">0:00</span><button id="recX">Отмена</button></div>
+      </div>
+      <button class="send rip" id="send">
+        <svg class="mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+        <svg class="ar" viewBox="0 0 24 24"><path d="M4 12l16-8-6 17-3-7z"/></svg>
+      </button>
+    </footer>
+  </main>
+</div>
+<div class="gate off" id="prof"></div>
+<div class="gate" id="gate"></div>
+<button class="toast" id="toast"></button>
+
+<script>
+(async()=>{
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const C=[['#ff9a8b','#ff5e7e'],['#a78bfa','#6366f1'],['#34d399','#06b6d4'],['#fbbf24','#f97316'],['#f472b6','#c026d3'],['#60a5fa','#2563eb']];
+const hm=t=>new Date(t).toLocaleTimeString('ru',{hour:'2-digit',minute:'2-digit'});
+const CHK='<svg class="chk" viewBox="0 0 18 11"><path d="M1 6l3.5 3.5L11 1"/><path class="c2" d="M7 9.5l.9.8L16 1"/></svg>';
+const msgs=$('#msgs'),inp=$('#inp'),gate=$('#gate');
+let uid,db,bans={},bots={},mc={},hid=new Set(),devId=null,isDev=false,users={},cur='general',unsub,seen=new Set(),known=null,missed=0,shown=new Set();
+const isOn=u=>u&&Date.now()-u.seen<50000;
+const ava=(u,c='')=>`<div class="ava ${c} ${isOn(u)?'onl':''}" style="background:linear-gradient(135deg,${C[u.ci||0][0]},${C[u.ci||0][1]})">${esc((u.name||'?')[0].toUpperCase())}</div>`;
+const G=()=>({name:'О',ci:1,seen:Object.values(users).some(isOn)?Date.now():0});
+const room=k=>k=='general'||k.startsWith('b_');
+const cid=k=>k=='general'?'general':k.startsWith('b_')?'bot_'+k:[uid,k].sort().join('_');
+const gm=h=>{gate.innerHTML=`<div class="card">${h}</div>`;gate.classList.remove('off')};
+const near=()=>msgs.scrollHeight-msgs.scrollTop-msgs.clientHeight<160,toEnd=()=>msgs.scrollTo({top:msgs.scrollHeight+999});
+function onScroll(){const far=msgs.scrollHeight-msgs.scrollTop-msgs.clientHeight>220;$('#down').classList.toggle('on',far);if(!far)missed=0;const b=$('#dBadge');b.style.display=missed?'grid':'none';b.textContent=missed}
+msgs.addEventListener('scroll',onScroll);$('#down').onclick=toEnd;
+
+const T=[[0,'Новичок'],[10,'Гость'],[60,'Свой человек'],[180,'Завсегдатай'],[600,'Старожил'],[1500,'Легенда']];
+const mn=u=>Math.floor((u.sec||0)/60),ti=u=>[...T].reverse().find(t=>mn(u)>=t[0])[1];
+const fm=m=>m<60?m+' мин':Math.floor(m/60)+' ч '+m%60+' мин';
+const prof=$('#prof');
+const sw=i=>`<div class="sw">${C.map((c,j)=>`<button data-i="${j}" class="${j==i?'on':''}" style="background:linear-gradient(135deg,${c[0]},${c[1]})"></button>`).join('')}</div>`;
+const pick=cb=>{prof.querySelector('.sw').onclick=e=>{const b=e.target.closest('button');if(!b)return;prof.querySelectorAll('.sw button').forEach(x=>x.classList.toggle('on',x==b));cb(+b.dataset.i)}};
+const card=h=>{prof.innerHTML=`<div class="card">${h}</div>`;prof.classList.remove('off');setTimeout(()=>prof.querySelectorAll('.bar i').forEach(i=>i.style.width=i.dataset.w+'%'),60)};
+function profile(k){
+  const b=bots[k],mine=k==uid,u=b?{name:b.name,ci:b.ci}:users[k];if(!u)return;
+  const m=mn(u),i=T.filter(t=>t[0]<=m).length-1,nx=T[i+1];
+  let h=`<div>${ava(u,'big')}</div><h2>${esc(u.name)}${k==devId?' <span class="dev">DEV</span>':''}${b?' <span class="dev bot">БОТ</span>':''}</h2>`;
+  if(b)h+=`<p>${b.info?esc(b.info)+'<br>':''}Бот пользователя ${esc((users[b.owner]||{}).name||'')}. Отвечает, пока владелец в сети. В общем чате позовите его через @${esc(b.name)}.</p>`;
+  else h+=`<p class="chip">${ti(u)}</p><div class="bar"><i data-w="${nx?(m-T[i][0])/(nx[0]-T[i][0])*100:100}"></i></div><p class="sm">На сайте: ${fm(m)}${nx?` · до «${nx[1]}» ещё ${fm(nx[0]-m)}`:' · высший титул'}</p><p>${esc(u.bio||'Пока ничего о себе не написал(а)')}</p>`;
+  if(!mine){card(h);return}
+  let c=u.ci||0;
+  h+=`<input id="pn" maxlength="20" value="${esc(u.name)}" placeholder="Имя"><input id="pb" maxlength="80" value="${esc(u.bio||'')}" placeholder="О себе">${sw(c)}<button class="go rip" id="ps">Сохранить</button><div class="bl"><b>Мои боты</b>${(u.bots||[]).map(x=>`<div class="br"><span>${esc(x.name)}</span><button data-d="${x.id}">✕</button></div>`).join('')}<button class="go alt rip" id="nb">Создать бота</button></div>`;
+  card(h);pick(j=>c=j);
+  $('#ps').onclick=async()=>{const n=$('#pn').value.trim();if(!n)return;await db.doc('users/'+uid).update({name:n,bio:$('#pb').value.trim(),ci:c}).catch(()=>{});prof.classList.add('off')};
+  prof.querySelectorAll('[data-d]').forEach(x=>x.onclick=async()=>{await db.doc('users/'+uid).update({bots:(u.bots||[]).filter(y=>y.id!=x.dataset.d)}).catch(()=>{});prof.classList.add('off')});
+  $('#nb').onclick=botForm;
+}
+const PY=(()=>{
+const nb=o=>Object.assign(Object.create(null),o);
+const KW=new Set(['def','if','elif','else','for','while','return','pass','break','continue','import','from','and','or','not','in','is','True','False','None']);
+const tr=x=>!(x===null||x===false||x===0||x===''||(Array.isArray(x)&&!x.length));
+const ty=x=>x===null?'None':Array.isArray(x)?'list':typeof x=='string'?'str':typeof x=='number'?'int':typeof x=='boolean'?'bool':'object';
+const num=x=>{if(typeof x=='number')return x;if(typeof x=='boolean')return +x;throw Error('TypeError: ожидалось число, а не '+ty(x))};
+const eq=(a,b)=>a===b||Array.isArray(a)&&Array.isArray(b)&&a.length==b.length&&a.every((x,i)=>eq(x,b[i]));
+const STR=x=>x===null?'None':x===true?'True':x===false?'False':Array.isArray(x)?'['+x.map(y=>typeof y=='string'?`'${y}'`:STR(y)).join(', ')+']':String(x);
+const ZE=()=>{throw Error('ZeroDivisionError: деление на ноль')},E2=()=>{throw Error('TypeError: объект нельзя перебрать')};
+function BIN(o,a,b){
+ if(o=='+'){if(typeof a=='number'&&typeof b=='number'||typeof a=='string'&&typeof b=='string')return a+b;if(Array.isArray(a)&&Array.isArray(b))return a.concat(b);throw Error('TypeError: нельзя сложить '+ty(a)+' и '+ty(b))}
+ if(o=='*'){if(typeof a=='string'&&typeof b=='number')return a.repeat(Math.max(0,b));if(typeof a=='number'&&typeof b=='string')return b.repeat(Math.max(0,a))}
+ a=num(a);b=num(b);if(o=='-')return a-b;if(o=='*')return a*b;if(!b)ZE();
+ return o=='/'?a/b:o=='//'?Math.floor(a/b):a-b*Math.floor(a/b)}
+function CMP(o,a,b){
+ if(o=='==')return eq(a,b);if(o=='!=')return !eq(a,b);if(o=='is')return a===b;if(o=='is not')return a!==b;
+ if(o=='in'||o=='not in'){let r;if(typeof b=='string'){if(typeof a!='string')throw Error('TypeError: в строке можно искать только строку');r=b.includes(a)}else if(Array.isArray(b))r=b.some(x=>eq(x,a));else throw Error('TypeError: объект не поддерживает in');return o=='in'?r:!r}
+ if(!(typeof a=='number'&&typeof b=='number'||typeof a=='string'&&typeof b=='string'))throw Error('TypeError: нельзя сравнить '+ty(a)+' и '+ty(b));
+ return o=='<'?a<b:o=='>'?a>b:o=='<='?a<=b:a>=b}
+const S=nb({lower:s=>s.toLowerCase(),upper:s=>s.toUpperCase(),strip:s=>s.trim(),capitalize:s=>s?s[0].toUpperCase()+s.slice(1).toLowerCase():s,title:s=>s.split(' ').map(w=>w?w[0].toUpperCase()+w.slice(1).toLowerCase():w).join(' '),split:(s,d)=>d==null?s.split(' ').filter(Boolean):s.split(d),startswith:(s,x)=>s.startsWith(x),endswith:(s,x)=>s.endsWith(x),replace:(s,a,b)=>s.split(a).join(b),join:(s,l)=>l.join(s),count:(s,x)=>s.split(x).length-1,find:(s,x)=>s.indexOf(x),isdigit:s=>s.length>0&&[...s].every(c=>c>='0'&&c<='9')});
+const L=nb({append:(l,x)=>{l.push(x)},pop:(l,i)=>i==null?l.pop():l.splice(i,1)[0],index:(l,x)=>l.findIndex(y=>eq(x,y)),count:(l,x)=>l.filter(y=>eq(x,y)).length,reverse:l=>{l.reverse()}});
+const PO=[];
+const rng=(a,b,c)=>{if(b===undefined){b=a;a=0}c=c||1;const r=[];for(let i=a;c>0?i<b:i>b;i+=c){r.push(i);if(r.length>1e4)break}return r};
+const BI=nb({len:x=>{if(typeof x=='string'||Array.isArray(x))return x.length;throw Error('TypeError: у объекта нет len()')},str:STR,
+ int:x=>{if(typeof x=='string'){const n=Number(x.trim());if(x.trim()===''||!Number.isInteger(n))throw Error('ValueError: «'+x+'» не целое число');return n}return Math.trunc(num(x))},
+ float:x=>{if(typeof x=='string'){const n=Number(x.trim().replace(',','.'));if(x.trim()===''||isNaN(n))throw Error('ValueError: «'+x+'» не число');return n}return num(x)},
+ range:rng,sorted:l=>[...l].sort((a,b)=>a<b?-1:a>b?1:0),min:(...a)=>Math.min(...(a.length==1?a[0]:a)),max:(...a)=>Math.max(...(a.length==1?a[0]:a)),sum:l=>l.reduce((a,b)=>a+num(b),0),abs:x=>Math.abs(num(x)),round:(x,n)=>{const k=10**(n||0);return Math.round(num(x)*k)/k},print:(...a)=>{PO.push(a.map(STR).join(' '))},
+ now:()=>new Date().toLocaleTimeString('ru',{hour:'2-digit',minute:'2-digit'}),
+ random:nb({choice:l=>l[Math.random()*l.length|0],randint:(a,b)=>a+Math.floor(Math.random()*(b-a+1))}),math:nb({sqrt:Math.sqrt,pi:Math.PI,floor:Math.floor,ceil:Math.ceil})});
+const LOOK=(e,n)=>{for(let s=e;s;s=s.up)if(n in s.v)return s.v[n];if(n in BI)return BI[n];throw Error('NameError: имя «'+n+'» не определено')};
+const ATTR=(o,n)=>{if(typeof o=='string'&&n in S)return(...a)=>S[n](o,...a);if(Array.isArray(o)&&n in L)return(...a)=>L[n](o,...a);if(o&&typeof o=='object'&&!Array.isArray(o)&&n in o)return o[n];throw Error('AttributeError: у '+ty(o)+' нет «'+n+'»')};
+const IDX=(o,i)=>{if(typeof o!='string'&&!Array.isArray(o))throw Error('TypeError: нельзя взять индекс');if(typeof i!='number')throw Error('TypeError: индекс должен быть числом');const k=i<0?o.length+i:i;if(k<0||k>=o.length)throw Error('IndexError: индекс вне диапазона');return o[k]};
+const isQ=c=>c&&(c.charCodeAt(0)==34||c.charCodeAt(0)==39),ids=c=>c&&(c=='_'||c.toLowerCase()!=c.toUpperCase()),idc=c=>c&&(ids(c)||c>='0'&&c<='9');
+function tok(s,ln){const t=[];let i=0;const E=m=>{throw Error('Строка '+ln+': '+m)};
+ while(i<s.length){const c=s[i];
+  if(c==' '){i++;continue}
+  if(c=='#')break;
+  if(isQ(c)||(c=='f'||c=='F')&&isQ(s[i+1])){const f=c=='f'||c=='F';if(f)i++;const q=s[i];let j=i+1,v='';while(j<s.length&&s[j]!=q){if(s[j]=='\\'){j++;const x=s[j];v+=x=='n'?'\n':x=='t'?'\t':x}else v+=s[j];j++}if(j>=s.length)E('строка не закрыта');t.push({k:'s',f,v});i=j+1;continue}
+  if(c>='0'&&c<='9'){let j=i;while((s[j]>='0'&&s[j]<='9')||(s[j]=='.'&&s[j+1]>='0'&&s[j+1]<='9'))j++;t.push({k:'n',v:s.slice(i,j)});i=j;continue}
+  if(ids(c)){let j=i;while(idc(s[j]))j++;t.push({k:'id',v:s.slice(i,j)});i=j;continue}
+  const d=s.substr(i,2);if(['**','//','==','!=','<=','>=','+=','-=','*=','/='].includes(d)){t.push({k:'op',v:d});i+=2;continue}
+  if('-+*/%<>=()[],.:'.includes(c)){t.push({k:'op',v:c});i++;continue}
+  E('неожиданный символ «'+c+'»')}
+ return t}
+function P(T,ln){let p=0;const E=m=>{throw Error('Строка '+ln+': '+m)};
+ const op=v=>T[p]&&T[p].k=='op'&&T[p].v==v,kw=v=>T[p]&&T[p].k=='id'&&T[p].v==v,eat=v=>(op(v)||kw(v))&&++p,need=v=>{if(!eat(v))E('ожидалось «'+v+'»')};
+ function ter(){const a=orE();if(kw('if')){p++;const c=orE();need('else');const b=ter();return e=>tr(c(e))?a(e):b(e)}return a}
+ function orE(){let a=andE();while(kw('or')){p++;const l=a,r=andE();a=e=>{const x=l(e);return tr(x)?x:r(e)}}return a}
+ function andE(){let a=notE();while(kw('and')){p++;const l=a,r=notE();a=e=>{const x=l(e);return tr(x)?r(e):x}}return a}
+ function notE(){if(kw('not')){p++;const a=notE();return e=>!tr(a(e))}return cmp()}
+ function cmp(){let a=ari();for(;;){let o;
+  if(op('==')||op('!=')||op('<')||op('>')||op('<=')||op('>='))o=T[p++].v;
+  else if(kw('in')){p++;o='in'}
+  else if(kw('not')&&T[p+1]&&T[p+1].v=='in'){p+=2;o='not in'}
+  else if(kw('is')){p++;o=eat('not')?'is not':'is'}
+  else return a;
+  const l=a,r=ari(),q=o;a=e=>CMP(q,l(e),r(e))}}
+ function ari(){let a=trm();while(op('+')||op('-')){const o=T[p++].v,l=a,r=trm();a=e=>BIN(o,l(e),r(e))}return a}
+ function trm(){let a=un();while(op('*')||op('/')||op('//')||op('%')){const o=T[p++].v,l=a,r=un();a=e=>BIN(o,l(e),r(e))}return a}
+ function un(){if(eat('-')){const a=un();return e=>-num(a(e))}if(eat('+'))return un();const a=post();if(eat('**')){const r=un();return e=>Math.pow(num(a(e)),num(r(e)))}return a}
+ function post(){let a=atom();for(;;){
+  if(eat('(')){const args=[];while(!op(')')){args.push(ter());if(!eat(','))break}need(')');const f=a;a=e=>{const fn=f(e);if(typeof fn!='function')throw Error('TypeError: это нельзя вызвать');const r=fn(...args.map(x=>x(e)));return r===undefined?null:r}}
+  else if(eat('.')){const t=T[p++];if(!t||t.k!='id')E('ожидалось имя после «.»');const o=a,n=t.v;a=e=>ATTR(o(e),n)}
+  else if(eat('[')){let i=null,j=null,sl=false;if(!op(':'))i=ter();if(eat(':')){sl=true;if(!op(']'))j=ter()}need(']');const o=a;a=sl?e=>{const x=o(e);if(typeof x!='string'&&!Array.isArray(x))throw Error('TypeError: нельзя взять срез');return x.slice(i?i(e):0,j?j(e):undefined)}:e=>IDX(o(e),i(e))}
+  else return a}}
+ function fstr(s){const parts=[];let i=0,buf='';
+  while(i<s.length){const c=s[i];
+   if(c=='{'&&s[i+1]=='{'){buf+='{';i+=2;continue}
+   if(c=='}'&&s[i+1]=='}'){buf+='}';i+=2;continue}
+   if(c=='{'){const j=s.indexOf('}',i);if(j<0)E('в f-строке нет «}»');parts.push(buf);buf='';parts.push(P(tok(s.slice(i+1,j),ln),ln));i=j+1;continue}
+   buf+=c;i++}
+  parts.push(buf);return e=>parts.map(x=>typeof x=='function'?STR(x(e)):x).join('')}
+ function atom(){const t=T[p++];if(!t)E('неожиданный конец выражения');
+  if(t.k=='n'){const v=parseFloat(t.v);return()=>v}
+  if(t.k=='s'){if(t.f)return fstr(t.v);let s=t.v;while(T[p]&&T[p].k=='s'&&!T[p].f)s+=T[p++].v;return()=>s}
+  if(t.k=='op'){if(t.v=='('){const a=ter();need(')');return a}
+   if(t.v=='['){const it=[];while(!op(']')){it.push(ter());if(!eat(','))break}need(']');return e=>it.map(x=>x(e))}}
+  if(t.k=='id'){if(t.v=='True')return()=>true;if(t.v=='False')return()=>false;if(t.v=='None')return()=>null;if(KW.has(t.v))E('неожиданное слово «'+t.v+'»');const n=t.v;return e=>LOOK(e,n)}
+  E('неожиданный символ «'+t.v+'»')}
+ const r=ter();if(p<T.length)E('лишнее «'+T[p].v+'»');return r}
+class Ret{constructor(v){this.v=v}}const BRK={},CNT={};let steps=0;
+const tick=()=>{if(++steps>30000)throw Error('Слишком долго выполняется (бесконечный цикл?)')};
+const run=(b,e)=>{for(const s of b){tick();s(e)}};
+function simple(L){const T=L.t,n=L.n,w=T[0].k=='id'?T[0].v:'',E=m=>{throw Error('Строка '+n+': '+m)};
+ if(w=='pass'||w=='import'||w=='from')return()=>{};
+ if(w=='break')return()=>{throw BRK};if(w=='continue')return()=>{throw CNT};
+ if(w=='return'){const v=T.length>1?P(T.slice(1),n):()=>null;return e=>{throw new Ret(v(e))}}
+ if(T.length>2&&T[0].k=='id'&&T[1].k=='op'&&['=','+=','-=','*=','/='].includes(T[1].v)){const nm=T[0].v,o=T[1].v,v=P(T.slice(2),n);if(KW.has(nm))E('нельзя назвать переменную «'+nm+'»');return o=='='?e=>{e.v[nm]=v(e)}:e=>{e.v[nm]=BIN(o[0],LOOK(e,nm),v(e))}}
+ const x=P(T,n);return e=>{x(e)}}
+function block(lines,i,ind){const out=[];let chain=null;
+ while(i<lines.length&&lines[i].ind>=ind){const L=lines[i],T=L.t,n=L.n,w=T[0].k=='id'?T[0].v:'',E=m=>{throw Error('Строка '+n+': '+m)};
+  if(L.ind>ind)E('лишний отступ');
+  if(['def','if','elif','else','for','while'].includes(w)){
+   let d=0,ci=-1;for(let k=0;k<T.length;k++){const v=T[k].k=='op'?T[k].v:'';if(v=='('||v=='[')d++;else if(v==')'||v==']')d--;else if(v==':'&&!d){ci=k;break}}
+   if(ci<0)E('ожидалось «:»');
+   let body;i++;
+   if(ci<T.length-1)body=[simple({n,t:T.slice(ci+1)})];
+   else{if(i>=lines.length||lines[i].ind<=ind)E('ожидается блок с отступом');const r=block(lines,i,lines[i].ind);body=r[0];i=r[1]}
+   const P2=(a,b)=>P(T.slice(a,b),n);
+   if(w=='if'){const ch=[[P2(1,ci),body]];out.push(e=>{for(const[c,b]of ch)if(!c||tr(c(e))){run(b,e);break}});chain=ch;continue}
+   if(w=='elif'||w=='else'){if(!chain)E('«'+w+'» без if');chain.push([w=='elif'?P2(1,ci):null,body]);continue}
+   chain=null;
+   if(w=='def'){const nm=T[1]&&T[1].v;if(!nm||!T[2]||T[2].v!='(')E('неверный def');const ps=T.slice(3,ci-1).filter(x=>x.k=='id').map(x=>x.v);
+    out.push(e=>{e.v[nm]=(...a)=>{const f={v:Object.create(null),up:e};ps.forEach((q,k)=>{f.v[q]=k<a.length?a[k]:null});try{run(body,f)}catch(x){if(x instanceof Ret)return x.v;throw x}return null}});continue}
+   if(w=='for'){if(!T[1]||T[1].k!='id'||!T[2]||T[2].v!='in')E('неверный for');const nm=T[1].v,it=P2(3,ci);
+    out.push(e=>{const q=it(e),arr=typeof q=='string'?[...q]:Array.isArray(q)?q:E2();for(const v of arr){e.v[nm]=v;tick();try{run(body,e)}catch(x){if(x===BRK)break;if(x===CNT)continue;throw x}}});continue}
+   if(w=='while'){const c=P2(1,ci);out.push(e=>{while(tr(c(e))){tick();try{run(body,e)}catch(x){if(x===BRK)break;if(x===CNT)continue;throw x}}});continue}
+   E('неверная конструкция')}
+  chain=null;out.push(simple(L));i++}
+ return[out,i]}
+const cache=new Map();
+function compile(code){if(cache.has(code))return cache.get(code);
+ const lines=[];code.split('\n').forEach((s,k)=>{const raw=s.split('\t').join('    '),tx=raw.trim();if(!tx||tx[0]=='#')return;const t=tok(tx,k+1);if(t.length)lines.push({n:k+1,ind:raw.length-raw.trimStart().length,t})});
+ let prog=[];if(lines.length){const r=block(lines,0,lines[0].ind);if(r[1]<lines.length)throw Error('Строка '+lines[r[1]].n+': неверный отступ');prog=r[0]}
+ if(cache.size>50)cache.clear();cache.set(code,prog);return prog}
+function load(code){steps=0;const g={v:Object.create(null),up:null};try{run(compile(code),g)}catch(e){if(e instanceof RangeError)throw Error('RecursionError: слишком глубокая рекурсия');throw e}if(typeof g.v.on_message!='function')throw Error('Нет функции on_message(text, user)');return g.v.on_message}
+function exec(code,text,user){PO.length=0;const f=load(code);try{const r=f(text,user);return r===null||r===undefined?'':STR(r)}catch(e){if(e instanceof RangeError)throw Error('RecursionError: слишком глубокая рекурсия');throw e}}
+return{exec,check:load,out:PO}})();
+function runBot(b,text,who){if(!(b.rules||'').includes('on_message'))return ans(b,text);try{return PY.exec(b.rules,text,who)}catch(e){return '⚠️ '+e.message}}
+const dayLbl=t=>{const d=new Date(t).toDateString();return d==new Date().toDateString()?'Сегодня':d==new Date(Date.now()-864e5).toDateString()?'Вчера':new Date(t).toLocaleDateString('ru',{day:'numeric',month:'long'})};
+function msgModal(id){
+  const m=mc[id],own=m.from==uid,u=users[m.from]||bots[m.from]||{name:'Гость'},path='chats/'+cid(cur)+'/msgs/'+id,close=()=>prof.classList.add('off');
+  card(`<div class="qb ${own?'own':''}"><b>${esc(u.name||'Гость')}</b><div>${esc(m.text)}</div><small>${new Date(m.t).toLocaleString('ru')}${m.ed?' · изменено':''}</small></div>`+(own?`<textarea id="mt" maxlength="2000">${esc(m.text)}</textarea><button class="go rip" id="ms">Сохранить изменения</button>`:'')+`<div class="row2"><button class="go alt rip" id="mc">Копировать</button><button class="go alt rip" id="mh">Удалить у меня</button></div>`+(own||isDev?`<button class="go red rip" id="ma">Удалить у всех</button>`:''));
+  $('#mc').onclick=()=>{navigator.clipboard?.writeText(m.text);$('#mc').textContent='Скопировано ✓'};
+  $('#mh').onclick=async()=>{hid.add(id);const el=msgs.querySelector(`[data-id="${CSS.escape(id)}"]`);if(el){el.classList.add('gone');setTimeout(()=>el.remove(),350)}close();await db.doc('data/users/'+uid+'/hidden').set({ids:[...hid]}).catch(()=>{})};
+  if(own)$('#ms').onclick=async()=>{const t=$('#mt').value.trim();close();if(!t||t==m.text)return;await db.doc(path).update({text:t.slice(0,2000),ed:Date.now()}).catch(()=>{})};
+  const a=$('#ma');if(a)a.onclick=async()=>{if(!a.dataset.s){a.dataset.s=1;a.textContent='Точно удалить у всех?';return}close();await db.doc(path).delete().catch(()=>{})};
+}
+const TPL=[['Привет','def on_message(text, user):\n    t = text.lower()\n    if "привет" in t:\n        return f"Привет, {user}! 👋"\n    if "пока" in t:\n        return "До встречи!"\n    return "Напиши «привет»"'],['Калькулятор','def on_message(text, user):\n    for op in ["+", "-", "*", "/"]:\n        if op in text:\n            p = text.split(op)\n            a = float(p[0])\n            b = float(p[1])\n            if op == "+": return str(a + b)\n            if op == "-": return str(a - b)\n            if op == "*": return str(a * b)\n            return str(a / b)\n    return "Напиши пример, например 2+3"'],['Шар судьбы','def on_message(text, user):\n    if "?" in text:\n        return random.choice(["Да", "Нет", "Скорее да", "Спроси позже"])\n    return "Задай вопрос со знаком «?»"']];
+function botForm(){
+  const l=users[uid].bots||[];let c=2;
+  if(l.length>=5){card('<h2>Лимит ботов</h2><p>Можно создать до 5 ботов. Удалите ненужного в профиле.</p>');return}
+  card(`<h2>Новый бот на Python</h2><p>Напишите функцию <b>on_message(text, user)</b>: что она вернёт, то бот и ответит. Поддерживается часть Python: if/for/while, def, строки, списки, f-строки, random, math.</p><input id="bn" maxlength="20" placeholder="Имя бота"><input id="bi" maxlength="80" placeholder="Описание бота"><div class="tp">${TPL.map((x,k)=>`<button data-k="${k}">${x[0]}</button>`).join('')}</div><textarea id="bc" class="code" spellcheck="false">${esc(TPL[0][1])}</textarea><div class="row2"><input id="bt" placeholder="Тестовое сообщение" style="margin:0"><button class="go alt rip" id="bk">Проверить</button></div><div id="bo" class="bo">Результат проверки появится здесь</div>${sw(c)}<button class="go rip" id="bs">Создать бота</button>`);
+  pick(j=>c=j);
+  prof.querySelectorAll('.tp button').forEach(b=>b.onclick=()=>{$('#bc').value=TPL[b.dataset.k][1]});
+  $('#bk').onclick=()=>{const o=$('#bo');try{const r=PY.exec($('#bc').value,$('#bt').value||'привет','Тест');o.className='bo ok';o.textContent='✅ Ответ: '+(r||'(пусто)')+(PY.out.length?'\nprint: '+PY.out.join(' | '):'')}catch(e){o.className='bo err';o.textContent='❌ '+e.message}};
+  $('#bs').onclick=async()=>{const n=$('#bn').value.trim(),code=$('#bc').value;if(!n)return $('#bn').focus();
+    try{PY.check(code)}catch(e){const o=$('#bo');o.className='bo err';o.textContent='❌ '+e.message;return}
+    await db.doc('users/'+uid).update({bots:[...l,{id:'b_'+Math.random().toString(36).slice(2,8),name:n,ci:c,info:$('#bi').value.trim(),rules:code.slice(0,4000)}]}).catch(()=>{});prof.classList.add('off')};
+}
+function botFormOld(){
+  const l=users[uid].bots||[];let c=2;
+  if(l.length>=5){card('<h2>Лимит ботов</h2><p>Можно создать до 5 ботов. Удалите ненужного в профиле.</p>');return}
+  card(`<h2>Новый бот</h2><p>Правила: «слово=ответ», по одному в строке. Строка без «=» — ответ по умолчанию.</p><input id="bn" maxlength="20" placeholder="Имя бота"><textarea id="br" placeholder="привет=Привет! 👋&#10;пока=До встречи!&#10;Не понял вас 🤖"></textarea>${sw(c)}<button class="go rip" id="bs">Создать</button>`);
+  pick(j=>c=j);
+  $('#bs').onclick=async()=>{const n=$('#bn').value.trim();if(!n)return;await db.doc('users/'+uid).update({bots:[...l,{id:'b_'+Math.random().toString(36).slice(2,8),name:n,ci:c,rules:$('#br').value.slice(0,1500)}]}).catch(()=>{});prof.classList.add('off')};
+}
+function unlock(n){const t=$('#toast');t.innerHTML=`<div class="ava s" style="background:linear-gradient(135deg,#fbbf24,#f97316)">★</div><div class="ib"><b>Новый титул!</b><div class="pv">${esc(n)}</div></div>`;t.onclick=()=>{profile(uid);t.classList.remove('on')};t.classList.add('on');clearTimeout(t.h);t.h=setTimeout(()=>t.classList.remove('on'),4500)}
+function ans(b,text){const t=text.toLowerCase();let def='';for(const l of (b.rules||'').split('\n')){const i=l.indexOf('=');if(i<0){if(l.trim())def=l.trim();continue}const k=l.slice(0,i).trim().toLowerCase();if(k&&t.includes(k))return l.slice(i+1).trim()}return def||'Я пока такого не умею 🤖'}
+const say=(rm,b,text)=>!text?0:setTimeout(()=>db.collection('chats/'+rm+'/msgs').add({from:b.id,text,t:Date.now()}).catch(()=>{}),700+Math.random()*700);
+const botSubs={},gen={s:null};
+function syncBots(){
+  const mine=(users[uid]||{}).bots||[];
+  mine.forEach(b=>{
+    if(botSubs[b.id])return;let sb=null;
+    botSubs[b.id]=db.collection('chats/bot_'+b.id+'/msgs').orderBy('t','desc').limit(20).onSnapshot(s=>{
+      const f=!sb;sb=sb||new Set();
+      s.docs.forEach(d=>{if(sb.has(d.id))return;sb.add(d.id);const m=d.data();if(f||m.from.startsWith('b_')||bans[m.from])return;say('bot_'+b.id,b,runBot(b,m.text,(users[m.from]||{}).name||'Гость'))});
+    },()=>{});
+  });
+  Object.keys(botSubs).forEach(id=>{if(!mine.some(b=>b.id==id)){botSubs[id]();delete botSubs[id]}});
+  if(mine.length&&!gen.s){let sg=null;gen.s=db.collection('chats/general/msgs').orderBy('t','desc').limit(20).onSnapshot(s=>{
+    const f=!sg;sg=sg||new Set();
+    s.docs.forEach(d=>{if(sg.has(d.id))return;sg.add(d.id);const m=d.data();if(f||m.from.startsWith('b_')||bans[m.from])return;
+      ((users[uid]||{}).bots||[]).forEach(b=>{if(m.text.toLowerCase().includes('@'+b.name.toLowerCase()))say('general',b,runBot(b,m.text,(users[m.from]||{}).name||'Гость'))})});
+  },()=>{})}
+  else if(!mine.length&&gen.s){gen.s();gen.s=null}
+}
+function renderList(){
+  const f=$('#q').value.toLowerCase();
+  const others=Object.entries(users).filter(([k])=>k!=uid).sort((a,b)=>isOn(b[1])-isOn(a[1])||a[1].name.localeCompare(b[1].name));
+  const rows=[['general',G(),'Общий чат',Object.values(users).filter(isOn).length+' онлайн'],...others.map(([k,u])=>[k,u,u.name,bans[k]?'заблокирован':isOn(u)?'в сети':'был(а) '+hm(u.seen)]),...Object.values(bots).map(b=>[b.id,{name:b.name,ci:b.ci,seen:(users[b.owner]||{}).seen||0},b.name,isOn(users[b.owner])?'бот · на связи':'бот · владелец не в сети'])];
+  $('#list').innerHTML=rows.filter(r=>r[2].toLowerCase().includes(f)).map((r,i)=>{const n=!shown.has(r[0]);shown.add(r[0]);
+    return `<button class="item rip ${r[0]==cur?'on':''} ${n?'new':''}" data-k="${esc(r[0])}" style="animation-delay:${n?i*40:0}ms">${ava(r[1])}<div class="ib"><div class="ir"><b>${esc(r[2])}${r[0]==devId?' <span class="dev">DEV</span>':''}${r[0].startsWith('b_')?' <span class="dev bot">БОТ</span>':''}</b></div><div class="pv ${r[3]=='в сети'?'ty':''}">${esc(r[3])}</div></div></button>`}).join('');
+}
+function head(){
+  const u=cur=='general'?G():users[cur]||bots[cur]&&{name:bots[cur].name,ci:bots[cur].ci,seen:(users[bots[cur].owner]||{}).seen}||{name:'?',ci:0,seen:0};
+  $('#hAva').outerHTML=ava(u,'s').replace('class="ava','id="hAva" class="ava');
+  $('#hName').innerHTML=cur=='general'?'Общий чат':esc(u.name)+(cur==devId?' <span class="dev">DEV</span>':'');
+  const st=$('#hStat');st.className=isOn(u)?'ty':'';
+  st.textContent=cur=='general'?Object.values(users).filter(isOn).length+' онлайн':bans[cur]?'заблокирован':isOn(u)?'в сети':'был(а) '+hm(u.seen);
+  const bb=$('#banb');bb.hidden=!(isDev&&cur!='general');if(!bb.hidden){const b=!!bans[cur];bb.textContent=b?'Разбанить':'Забанить';bb.classList.toggle('un',b)}
+}
+function marks(){
+  msgs.querySelectorAll('.msg.own:not(.read)').forEach(el=>{const t=+el.dataset.t;
+    const ok=cur=='general'?Object.entries(users).some(([k,x])=>k!=uid&&x.seen>t):(users[cur]||{}).seen>t;if(ok)el.classList.add('read')});
+}
+function add(m,i,id){
+  if(bans[m.from]||hid.has(id))return;
+  const own=m.from==uid,last=msgs.lastElementChild,u=users[m.from]||bots[m.from]||{};
+  const dk=new Date(m.t).toDateString(),dayNew=msgs.dataset.d!=dk;
+  if(dayNew){msgs.dataset.d=dk;const dv=document.createElement('div');dv.className='day';dv.textContent=dayLbl(m.t);msgs.appendChild(dv)}
+  const newSender=dayNew||!last||last.dataset.f!=m.from;
+  if(!newSender)last.classList.remove('tail');
+  const el=document.createElement('div');
+  el.className=`msg ${own?'own':'in'} tail ${i<0?'fresh':''}`;el.dataset.f=m.from;el.dataset.t=m.t;el.dataset.id=id;el.dataset.e=m.ed||'';mc[id]=m;if(room(cur)&&!own)el.classList.add('rm');
+  if(!own&&(users[uid]||{}).name&&m.text.toLowerCase().includes('@'+users[uid].name.toLowerCase()))el.classList.add('mention');el.style.setProperty('--i',Math.min(i,12));
+  el.innerHTML=(room(cur)&&!own&&newSender?`<div class="who" data-u="${esc(m.from)}" style="color:${C[u.ci||0][0]}">${esc(u.name||'Гость')}${m.from==devId?' <span class="dev">DEV</span>':''}${bots[m.from]?' <span class="dev bot">БОТ</span>':u.sec!=null?` <span class="ttl">${ti(u)}</span>`:''}</div>`:'')+(room(cur)&&!own?`<div class="ava s mini" data-u="${esc(m.from)}" style="background:linear-gradient(135deg,${C[u.ci||0][0]},${C[u.ci||0][1]})">${esc((u.name||'?')[0].toUpperCase())}</div>`:'')+`<span class="tx">${esc(m.text)}</span><span class="meta" title="${new Date(m.t).toLocaleString('ru')}">${m.ed?'<i class="edt">изменено</i>':''}${hm(m.t)}${own?CHK:''}</span>`;
+  msgs.appendChild(el);
+}
+function open(k){
+  cur=k;unsub&&unsub();seen=new Set();missed=0;
+  msgs.style.scrollBehavior='auto';msgs.dataset.d='';msgs.innerHTML='<div class="day">Сообщения видят все участники этого чата</div>';
+  let first=true;
+  unsub=db.collection('chats/'+cid(k)+'/msgs').orderBy('t','desc').limit(200).onSnapshot(s=>{
+    const n=near()||first;let i=0,added=0;
+    const live=new Set();[...s.docs].reverse().forEach(d=>{live.add(d.id);const m=d.data();
+      if(seen.has(d.id)){const el=msgs.querySelector(`[data-id="${CSS.escape(d.id)}"]`);if(el&&el.dataset.e!=(m.ed||'')){mc[d.id]=m;el.dataset.e=m.ed||'';el.querySelector('.tx').textContent=m.text;if(!el.querySelector('.edt'))el.querySelector('.meta').insertAdjacentHTML('afterbegin','<i class="edt">изменено</i>')}return}
+      seen.add(d.id);added++;add(m,first?i++:-1,d.id)});
+    msgs.querySelectorAll('.msg').forEach(el=>{if(!live.has(el.dataset.id)&&!el.classList.contains('gone')){el.classList.add('gone');setTimeout(()=>el.remove(),350)}});
+    if(added){if(n)toEnd();else{missed+=added;onScroll()}}
+    marks();if(first){first=false;msgs.style.scrollBehavior=''}
+  },()=>gm('<h2>Нет доступа</h2><p>Чат недоступен. Обновите страницу.</p>'));
+  head();renderList();$('#app').classList.add('chat-open');
+}
+function toast(k,u){
+  const t=$('#toast');t.innerHTML=`${ava(u,'s')}<div class="ib"><b>${esc(u.name)}</b><div class="pv">присоединился(ась) к чату</div></div>`;
+  t.onclick=()=>{open(k);t.classList.remove('on')};t.classList.add('on');clearTimeout(t.h);t.h=setTimeout(()=>t.classList.remove('on'),3500);
+}
+async function send(){
+  const t=inp.value.trim();if(!t||bans[uid])return;inp.value='';
+  try{await db.collection('chats/'+cid(cur)+'/msgs').add({from:uid,text:t.slice(0,2000),t:Date.now()})}catch(e){inp.value=t}
+}
+$('#banb').onclick=async()=>{if(!isDev||cur=='general')return;const r=db.doc('bans/'+cur);try{bans[cur]?await r.delete():await r.set({name:(users[cur]||{}).name||'',t:Date.now()})}catch(e){}};
+$('#send').onclick=send;inp.addEventListener('keydown',e=>{if(e.key=='Enter')send()});
+$('#emoji').innerHTML='😀 😂 🥰 😍 😎 🤔 😭 🔥 👍 🙏 🎉 💜 ✨ 😅 🤝 👀 💯 🚀 🌈 🍕 ☕ 🐱 🎧 💬 😴 🤯 🥳 🙌'.split(' ').map(e=>`<button>${e}</button>`).join('');
+$('#emBtn').onclick=()=>$('#emoji').classList.toggle('on');
+$('#emoji').onclick=e=>{if(e.target.tagName=='BUTTON'){inp.value+=e.target.textContent;inp.focus()}};
+$('#list').onclick=e=>{const b=e.target.closest('.item');if(b)open(b.dataset.k)};
+$('#q').addEventListener('input',renderList);
+$('#back').onclick=()=>$('#app').classList.remove('chat-open');
+msgs.addEventListener('click',e=>{const pu=e.target.closest('[data-u]');if(pu){profile(pu.dataset.u);return}const el=e.target.closest('.msg');if(el&&mc[el.dataset.id])msgModal(el.dataset.id)});
+$('#me').onclick=()=>profile(uid);
+$('.head').onclick=e=>{if(e.target.closest('.ava,.hi')&&cur!='general')profile(cur)};
+prof.onclick=e=>{if(e.target==prof)prof.classList.add('off')};
+$('#theme').onclick=()=>{const h=document.documentElement;h.dataset.theme=h.dataset.theme=='dark'?'light':'dark'};
+document.addEventListener('pointerdown',e=>{
+  const b=e.target.closest('.rip');if(!b)return;const r=b.getBoundingClientRect(),d=Math.max(r.width,r.height)*2,s=document.createElement('span');
+  s.className='ripple';s.style.cssText=`width:${d}px;height:${d}px;left:${e.clientX-r.left-d/2}px;top:${e.clientY-r.top-d/2}px`;b.appendChild(s);setTimeout(()=>s.remove(),600);
+});
+$('#app').classList.remove('chat-open');
+
+function start(ref,me){
+  gate.classList.add('off');
+  let sec=me.sec||0;const beat=add=>{if(add&&!document.hidden){const o=ti({sec});sec+=20;const n=ti({sec});if(n!=o)unlock(n)}ref.update({seen:Date.now(),sec}).catch(()=>{})};beat(0);setInterval(()=>beat(1),20000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)beat()});
+  (async()=>{isDev=await user.isOwner();if(isDev){db.doc('config/dev').set({uid}).catch(()=>{});$('#q').placeholder='Поиск · режим разработчика'}head();renderList()})();
+  db.doc('config/dev').onSnapshot(s=>{devId=s.exists?s.data().uid:null;renderList();head()});
+  db.collection('bans').onSnapshot(s=>{
+    const nb={};s.docs.forEach(d=>nb[d.id]=1);const old=bans;bans=nb;
+    if(bans[uid])gm('<h2>Вы заблокированы</h2><p>Разработчик закрыл вам доступ к чату.</p>');else if(old[uid])gate.classList.add('off');
+    if(Object.keys(old).some(k=>!bans[k])&&unsub)open(cur);
+    else msgs.querySelectorAll('.msg').forEach(el=>{if(bans[el.dataset.f]){el.classList.add('gone');setTimeout(()=>el.remove(),350)}});
+    renderList();head();
+  });
+  db.collection('users').onSnapshot(s=>{
+    const nu={};s.docs.forEach(d=>nu[d.id]=d.data());
+    if(known)for(const k in nu)if(!known.has(k)&&k!=uid)toast(k,nu[k]);
+    known=new Set(Object.keys(nu));users=nu;if(!users[uid])users[uid]=me;bots={};for(const k in nu)(nu[k].bots||[]).forEach(b=>{if(!bans[k])bots[b.id]={...b,owner:k}});syncBots();
+    renderList();head();marks();
+  });
+  setInterval(()=>{renderList();head()},15000);
+  db.doc('data/users/'+uid+'/hidden').get().then(s=>{if(s.exists)hid=new Set(s.data().ids||[])}).catch(()=>{}).then(()=>{open('general');if(innerWidth>760)$('#app').classList.add('chat-open')});
+}
+function register(ref){
+  let ci=0;
+  gm(`<h2>Регистрация</h2><p>Выберите имя и цвет. Вас увидят в списке чатов.</p><input id="nm" maxlength="20" placeholder="Ваше имя" autocomplete="off"><div class="sw">${C.map((c,i)=>`<button data-i="${i}" class="${i?'':'on'}" style="background:linear-gradient(135deg,${c[0]},${c[1]})"></button>`).join('')}</div><button class="go rip" id="go">Войти в чат</button>`);
+  $('.sw').onclick=e=>{const b=e.target.closest('button');if(!b)return;ci=+b.dataset.i;document.querySelectorAll('.sw button').forEach(x=>x.classList.toggle('on',x==b))};
+  const go=async()=>{const name=$('#nm').value.trim();if(!name){$('#nm').focus();return}
+    const me={id:uid,name,ci,joined:Date.now(),seen:Date.now()};
+    try{await ref.set(me);start(ref,me)}catch(e){gm('<h2>Не удалось</h2><p>Регистрация недоступна для вашего доступа к странице. Попросите владельца выдать права Contributor.</p>')}};
+  $('#go').onclick=go;$('#nm').onkeydown=e=>e.key=='Enter'&&go();$('#nm').focus();
+}
+if(typeof claude=='undefined'){gm('<h2>Нужна публикация</h2><p>Онлайн работает только на опубликованной странице Claude. Локальный файл не подключается к общей базе.</p>');return}
+gm('<h2>Подключаемся…</h2><p>Секунду</p>');
+const user=await claude.use('user'),dbm=await claude.use('db');
+if(!user||!dbm){gm('<h2>Нужен вход</h2><p>Чат доступен тем, кто открыл страницу, войдя в аккаунт Claude.</p>');return}
+db=dbm;uid=await user.id();
+if(!uid){gm('<h2>Нужен вход</h2><p>Не удалось определить аккаунт.</p>');return}
+const ref=db.doc('users/'+uid);
+let snap;try{snap=await ref.get()}catch(e){gm('<h2>Нет связи</h2><p>Не удалось подключиться к хранилищу. Обновите страницу.</p>');return}
+snap.exists?start(ref,snap.data()):register(ref);
+})();
+</script>
+</body>
+</html>
